@@ -63,7 +63,7 @@ const transactionData = await client.paymentRequest.getWeb3PaymentParams({
 - [Authentication](#authentication)
 - [Users](#users)
     - [Creating a User](#creating-a-user)
-    - [Reauthorization](#reauthorization)
+    - [Recovering an API key](#recovering-an-api-key)
     - [User Data](#user-data)
     - [Identity Verification](#identity-verification)
     - [Regional Compliance](#regional-compliance)
@@ -161,24 +161,11 @@ With an integrator secret configured, `user.create()` calls `POST /v1/integrator
 
 An `InternalServerError` with `problem.code` `AUTHORIZATION_LOOKUP_UNAVAILABLE` (status `503`, `retryable: true`, `retryAfter: 5`) means the authorization lookup is temporarily unavailable; retry shortly. The legacy route reports the same codes in its error body, so `hasProblemCode` works on both. Creating an account never tells you about accounts you are not authorized for.
 
-### Reauthorization
+### Recovering an API key
 
-> **Deprecated.** `user.requestApiKey()` and `user.authorizeApiKeyWithOTP()` are the legacy email-only key recovery flow. An email can belong to more than one Spritz account, so a code sent to it cannot say which account it is for, and the flow is being retired. Both methods keep working until the legacy routes are removed; do not build new integrations on them.
+To get a new API key for an account your integrator created, call `user.create()` again with the same email (see [Creating a User](#creating-a-user) for when a repeat returns the existing account). `user.create()` never returns an account you did not create, so for one of those use the API key you stored, or contact Spritz support.
 
-Where account reuse is enabled, recover the API key of an account in your tenant by calling `user.create()` again with the same email: it returns the same `userId` with a fresh `apiKey` (see [Creating a User](#creating-a-user)). Where reuse is disabled, the repeat returns `USER_ALREADY_EXISTS`: use the API key you stored for the account, or contact Spritz support.
-
-The legacy flow, for existing integrations only:
-
-```typescript
-// Deprecated: request an OTP code sent to the user's email
-const { success } = await client.user.requestApiKey('bilbo@shiremail.net')
-
-// Deprecated: confirm with the OTP code the user provides
-const { apiKey, userId, email } = await client.user.authorizeApiKeyWithOTP({
-    email: 'bilbo@shiremail.net',
-    otp: '123456',
-})
-```
+The email one-time code flow is retired, so `user.requestApiKey()` and `user.authorizeApiKeyWithOTP()` are removed. API keys that flow issued keep working, but a lost one cannot be issued again through the SDK.
 
 ### User Data
 
